@@ -1,27 +1,46 @@
 <p align="center">
-  <img src="media/banner.gif" width="920" alt="benchmarks · Быстрее. На сколько?">
+  <a href="media/banner.gif">
+    <picture>
+      <source media="(prefers-reduced-motion: no-preference)" srcset="media/cover-motion.webp" type="image/webp">
+      <img src="media/cover.png" alt="Benchmarks · Сколько времени экономит утилита" width="920" height="306">
+    </picture>
+  </a>
 </p>
 
-<h1 align="center">benchmarks</h1>
-
-<p align="center">Сколько ждать первого окна? Сколько памяти занимает утилита в покое? Здесь будут замеры на реальных сценариях.</p>
+<h1 align="center">Benchmarks · Сколько времени экономит утилита</h1>
 
 <p align="center">
-  <a href="https://github.com/native-rs"><img src="media/action-1.png" width="149" height="37" alt="Открыть native."></a>
-  <a href="https://github.com/native-rs/benchmarks/issues"><img src="media/action-2.png" width="195" height="37" alt="Идеи и обратная связь"></a>
+  Сколько ждать первого окна? Сколько памяти занимает утилита в покое? Здесь будут замеры на реальных сценариях.
 </p>
 
 <p align="center">
-  <img src="media/badge-1.png" width="72" height="27" alt="Windows">
-  <img src="media/badge-2.png" width="97" height="27" alt="В разработке">
+  <a href="https://github.com/native-rs/benchmarks/issues/new"><img src="media/cta-1.png" width="192" height="39" alt="Предложить сценарий"></a>
+  <a href="https://github.com/native-rs#компоненты"><img src="media/cta-2.png" width="152" height="39" alt="Все компоненты"></a>
 </p>
 
-> Проект в работе. Здесь описано, что готовится для первой версии.
+<p align="center">
+  <img src="media/status-1.png" width="80" height="27" alt="Windows">
+  <img src="media/status-2.png" width="108" height="27" alt="В разработке">
+</p>
+
+<p align="center">
+  <a href="#что-готовим">Что готовим</a> · <a href="#пример">Сценарий</a> · <a href="media/banner.gif">Открыть анимацию</a>
+</p>
+
+> Готовится первый выпуск.
 
 ## Что готовим
 
-- **Измерять время, которое замечает человек.** Фиксировать время холодного запуска и первых действий, а также расход памяти.
-- **Проверять изменения одинаково.** Публиковать условия замера, чтобы повторить его на той же конфигурации.
-- **Замечать просадки между выпусками.** Сравнивать релизы на одинаковых сценариях.
+<table>
+  <tr><td width="33%" valign="top"><strong>Измерять время, которое замечает человек</strong><br>Фиксировать время холодного запуска и первых действий, а также расход памяти.</td><td width="33%" valign="top"><strong>Проверять изменения одинаково</strong><br>Публиковать условия замера, чтобы повторить его на той же конфигурации.</td><td width="33%" valign="top"><strong>Замечать просадки между выпусками</strong><br>Сравнивать релизы на одинаковых сценариях.</td></tr>
+</table>
 
-<p align="center"><a href="https://github.com/native-rs">native. · Windows, refined.</a></p>
+## Пример
+
+**От запуска до первого действия.** Замерить холодный запуск, скорость первого полезного действия и память в покое на одной конфигурации.
+
+## В составе native.
+
+[SDK](https://github.com/native-rs/sdk)
+
+[Весь каталог](https://github.com/native-rs#компоненты)
