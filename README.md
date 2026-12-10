@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="media/banner.webp" width="960" alt="benchmarks · Быстрее. На сколько?">
+  <img src="media/banner.gif" width="920" alt="benchmarks · Быстрее. На сколько?">
 </p>
 
 <h1 align="center">benchmarks</h1>
