@@ -3,7 +3,7 @@
   <img src="media/benchmarks-light.svg" alt="Benchmarks — замеры скорости и памяти" width="100%">
 </picture>
 
-Сколько ждать первого окна? Сколько памяти занимает утилита в покое? Здесь будут замеры на реальных сценариях.
+<picture><source media="(prefers-color-scheme: dark)" srcset="media/logo-dark.svg"><img src="media/logo-light.svg" width="24" height="24" alt=""></picture> Сколько ждать первого окна? Сколько памяти занимает утилита в покое? Здесь будут замеры на реальных сценариях.
 
 В разработке · [Предложить сценарий](https://github.com/native-rs/benchmarks/issues/new)
 
