@@ -1,9 +1,7 @@
-<p>
-  <picture>
-    <source media="(prefers-reduced-motion: no-preference)" srcset="media/showcase.webp" type="image/webp">
-    <img src="media/showcase.png" alt="Benchmarks — замеры скорости и памяти" width="1160">
-  </picture>
-</p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="media/benchmarks-dark.svg">
+  <img src="media/benchmarks-light.svg" alt="Benchmarks — замеры скорости и памяти" width="100%">
+</picture>
 
 Сколько ждать первого окна? Сколько памяти занимает утилита в покое? Здесь будут замеры на реальных сценариях.
 
