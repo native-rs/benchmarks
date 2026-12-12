@@ -1,0 +1,12 @@
+name: Window measurements
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./tests/verify.ps1
+        shell: pwsh
