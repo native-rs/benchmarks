@@ -5,15 +5,18 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="media/logo-dark.svg"><img src="media/logo-light.svg" width="24" height="24" alt=""></picture> Сколько времени проходит от запуска процесса до появления отвечающего окна? Сколько памяти занимает процесс через три секунды? Скрипт сохраняет каждый запуск и сводку в JSON.
 
-## Измерить Pack или Path
+## Замеры приложений
 
-Закрой другие экземпляры проверяемой утилиты. Открой PowerShell 7.2 или новее в папке репозитория. Пример для отдельного окна Pack на Windows 11.
+[Серии из 20 запусков Path Preview и Pack с исходными данными](results/2026-12-12/README.md)
+
+Для повторения нужен PowerShell 7.2 или новее. Закрой другие экземпляры программы. Укажи путь к установленному EXE, если он отличается от примера.
 
 ```powershell
-./Measure-Window.ps1 -Executable "$env:LOCALAPPDATA/Programs/native/Pack/Pack.exe" -Samples 20
+./Measure-Project.ps1 -Application Pack -Executable "$env:LOCALAPPDATA/Programs/native/Pack/Pack.exe" -Output pack.json
+./Measure-Project.ps1 -Application Path -Executable "C:/Apps/Path/Path.exe" -Output path.json
 ```
 
-Чтобы открыть папку или архив, передай абсолютный путь через `-Arguments`. Скрипт запрашивает обычное закрытие только у запущенного им процесса. Если программа остаётся в трее или передаёт запуск другому экземпляру, замер прервётся. Для фоновых утилит вроде Среза требуется отдельный сценарий показа панели.
+Скрипт подготовит 100 документов и откроет их папку или ZIP. Для произвольной нагрузки запусти `Measure-Window.ps1` с параметрами `-Executable`, `-Arguments` и `-Samples 20`. Если программа остаётся в трее или передаёт запуск другому экземпляру, замер прервётся. Для фоновых утилит вроде Среза требуется отдельный сценарий показа панели.
 
 ## Как читать результат
 

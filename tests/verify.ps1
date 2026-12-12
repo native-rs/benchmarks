@@ -20,3 +20,17 @@ $earlyExit = $false
 try { & $tool -Executable $exe -Arguments @('-NoProfile','-Command','exit 3') -Samples 1 -Output "$out.failed" }
 catch { $earlyExit = $true }
 if (!$earlyExit -or (Test-Path -LiteralPath "$out.failed")) { throw 'Early exit should not create a result' }
+
+# Recompute the published summaries from the samples, independently of the collector.
+foreach ($app in 'path','pack') {
+    $record = Get-Content -Raw (Join-Path $PSScriptRoot "../results/2026-12-12/$app.json") | ConvertFrom-Json
+    if ($record.SampleCount -ne 20 -or $record.Samples.Count -ne 20) { throw "Incomplete series: $app" }
+    if ($record.Executable -ne "$app.exe" -or $record.Sha256 -notmatch '^[0-9A-F]{64}$') { throw "Wrong executable: $app" }
+    foreach ($metric in 'ResponsiveWindowMs','WorkingSetBytes','PrivateBytes') {
+        $sorted = @($record.Samples | ForEach-Object { $_.$metric } | Sort-Object)
+        $middle = ($sorted[9] + $sorted[10]) / 2
+        if ($sorted[0] -le 0 -or [math]::Abs($middle - $record.$metric.Median) -gt .006 -or $sorted[18] -ne $record.$metric.P95) {
+            throw "Summary mismatch for $metric in $app"
+        }
+    }
+}

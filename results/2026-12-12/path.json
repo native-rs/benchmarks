@@ -1,0 +1,146 @@
+{
+  "Schema": 1,
+  "StartedUtc": "2026-12-12T10:14:55.1733713Z",
+  "Executable": "Path.exe",
+  "Sha256": "07C63A5F119DC11501353E2CD9CDAA35588D82E460D2D7E79A172ECA4AED4D5A",
+  "OS": "Microsoft Windows NT 10.0.26100.0",
+  "Processor": "AMD64 Family 25 Model 17 Stepping 1, AuthenticAMD",
+  "LogicalCores": 2,
+  "PollMs": 25,
+  "SettleSeconds": 3,
+  "SampleCount": 20,
+  "ResponsiveWindowMs": {
+    "Median": 174.09,
+    "P95": 202.11
+  },
+  "WorkingSetBytes": {
+    "Median": 45520896.0,
+    "P95": 50073600.0
+  },
+  "PrivateBytes": {
+    "Median": 22048768.0,
+    "P95": 24686592.0
+  },
+  "Samples": [
+    {
+      "Index": 1,
+      "ResponsiveWindowMs": 105.04,
+      "WorkingSetBytes": 50462720,
+      "PrivateBytes": 24649728
+    },
+    {
+      "Index": 2,
+      "ResponsiveWindowMs": 196.04,
+      "WorkingSetBytes": 45428736,
+      "PrivateBytes": 21991424
+    },
+    {
+      "Index": 3,
+      "ResponsiveWindowMs": 107.91,
+      "WorkingSetBytes": 50036736,
+      "PrivateBytes": 24653824
+    },
+    {
+      "Index": 4,
+      "ResponsiveWindowMs": 183.43,
+      "WorkingSetBytes": 45383680,
+      "PrivateBytes": 21954560
+    },
+    {
+      "Index": 5,
+      "ResponsiveWindowMs": 175.59,
+      "WorkingSetBytes": 45477888,
+      "PrivateBytes": 21938176
+    },
+    {
+      "Index": 6,
+      "ResponsiveWindowMs": 169.38,
+      "WorkingSetBytes": 45510656,
+      "PrivateBytes": 21987328
+    },
+    {
+      "Index": 7,
+      "ResponsiveWindowMs": 191.76,
+      "WorkingSetBytes": 45494272,
+      "PrivateBytes": 21983232
+    },
+    {
+      "Index": 8,
+      "ResponsiveWindowMs": 119.95,
+      "WorkingSetBytes": 50057216,
+      "PrivateBytes": 24698880
+    },
+    {
+      "Index": 9,
+      "ResponsiveWindowMs": 174.07,
+      "WorkingSetBytes": 45477888,
+      "PrivateBytes": 22044672
+    },
+    {
+      "Index": 10,
+      "ResponsiveWindowMs": 180.53,
+      "WorkingSetBytes": 45531136,
+      "PrivateBytes": 22052864
+    },
+    {
+      "Index": 11,
+      "ResponsiveWindowMs": 202.11,
+      "WorkingSetBytes": 45436928,
+      "PrivateBytes": 22007808
+    },
+    {
+      "Index": 12,
+      "ResponsiveWindowMs": 226.56,
+      "WorkingSetBytes": 50008064,
+      "PrivateBytes": 24645632
+    },
+    {
+      "Index": 13,
+      "ResponsiveWindowMs": 154.11,
+      "WorkingSetBytes": 49930240,
+      "PrivateBytes": 23601152
+    },
+    {
+      "Index": 14,
+      "ResponsiveWindowMs": 196.22,
+      "WorkingSetBytes": 45453312,
+      "PrivateBytes": 21938176
+    },
+    {
+      "Index": 15,
+      "ResponsiveWindowMs": 140.51,
+      "WorkingSetBytes": 50073600,
+      "PrivateBytes": 24674304
+    },
+    {
+      "Index": 16,
+      "ResponsiveWindowMs": 138.31,
+      "WorkingSetBytes": 50024448,
+      "PrivateBytes": 24686592
+    },
+    {
+      "Index": 17,
+      "ResponsiveWindowMs": 131.93,
+      "WorkingSetBytes": 50020352,
+      "PrivateBytes": 24522752
+    },
+    {
+      "Index": 18,
+      "ResponsiveWindowMs": 174.11,
+      "WorkingSetBytes": 45461504,
+      "PrivateBytes": 21958656
+    },
+    {
+      "Index": 19,
+      "ResponsiveWindowMs": 184.28,
+      "WorkingSetBytes": 45543424,
+      "PrivateBytes": 22065152
+    },
+    {
+      "Index": 20,
+      "ResponsiveWindowMs": 174.05,
+      "WorkingSetBytes": 45494272,
+      "PrivateBytes": 22020096
+    }
+  ]
+}
