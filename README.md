@@ -5,7 +5,7 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="media/logo-dark.svg"><img src="media/logo-light.svg" width="24" height="24" alt=""></picture> Сколько ждать первого окна? Сколько памяти занимает утилита в покое? Здесь будут замеры на реальных сценариях.
 
-В разработке · [Предложить сценарий](https://github.com/native-rs/benchmarks/issues/new)
+Методика в разработке. Замеров приложений пока нет. · [Предложить сценарий](https://github.com/native-rs/benchmarks/issues/new)
 
 ## Что готовим
 
