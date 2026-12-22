@@ -39,11 +39,15 @@ def read(url,limit,output=None,metadata=False):
             elif limit<=8_000_000: raw.extend(data)
     return bytes(raw), size, acc.hexdigest()
 def valid(m):
-    if m.get('schema')!=1 or m.get('kind') not in ('published-baseline-not-candidate','release-candidate'): raise ValueError('manifest schema')
+    if m.get('schema')!=1 or m.get('kind') not in ('published-baseline-not-candidate','release-candidate','published-release-set'): raise ValueError('manifest schema')
     if set(m['pins'])!={'sdk','design','bridge'} or not all(re.fullmatch(r'[0-9a-f]{40}',v) for v in m['pins'].values()): raise ValueError('pins')
-    primary=[]; assets=set(); ids=set()
+    primary=[]; assets=set(); ids=set(); families={}
     for a in m['packages']:
         c=a['component']; r=a['repo']; tag=a['tag']; v=a['version']
+        if m['kind']=='published-release-set':
+            if type(a.get('release_id')) is not int or a['release_id']<=0: raise ValueError('release ID')
+            identity=(r,tag,v,a['release_id'])
+            if families.setdefault(c,identity)!=identity: raise ValueError('installer family mix')
         if PRODUCTS.get(c)!=r or not re.fullmatch(r'\d+\.\d+\.\d+',v) or not re.fullmatch(r'(light-)?v\d+\.\d+\.\d+',tag): raise ValueError('repo/tag/version')
         if c in ('peek','find','disk'):
             if not tag.startswith('light-'): raise ValueError('wrong channel')
@@ -66,6 +70,7 @@ def sidehash(raw,n,expected,single):
 def one(a,d,keep):
     n=a['asset']; repo=a['repo']; tag=a['tag']; get=lambda k: next(x for x in d['assets'] if x['name']==k)
     asset=get(n); side=get(a['sidecar'])
+    if 'release_id' in a and a['release_id']!=d['id']: raise ValueError('published release ID mismatch: '+n)
     if d.get('draft') or d.get('prerelease') or d['tag_name']!=tag: raise ValueError('not the named stable release')
     for api,k,sk in ((asset,'id','sha'),(side,'sidecar_id','sidecar_sha')):
         if api['id']!=a[k] or api['state']!='uploaded' or api['digest']!='sha256:'+a[sk]: raise ValueError('published immutable identity mismatch: '+n)
@@ -87,7 +92,7 @@ def one(a,d,keep):
             if final.exists(): raise ValueError('refuse to overwrite existing installer: '+n)
             temp.replace(final)
     finally: temp.unlink(missing_ok=True)
-    return {'component':a['component'],'family_asset':n,'tag':tag,'version':a['version'],'size':sz,'sha256':h,'asset_id':asset['id'],'sidecar_verified':True}
+    return {'component':a['component'],'family_asset':n,'tag':tag,'version':a['version'],'size':sz,'sha256':h,'asset_id':asset['id'],'release_id':d['id'],'sidecar_verified':True}
 def main(argv=None):
     p=argparse.ArgumentParser();p.add_argument('manifest',type=Path);p.add_argument('--keep',type=Path);p.add_argument('--report',type=Path,required=True);p.add_argument('--validate-only',action='store_true');opts=p.parse_args(argv)
     m=json.loads(opts.manifest.read_text(encoding='utf-8'));valid(m)

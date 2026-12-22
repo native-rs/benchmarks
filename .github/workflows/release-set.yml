@@ -21,11 +21,15 @@ jobs:
       - name: Fetch and hash all public installers and receipts
         env:
           NATIVE_ACTIONS_METADATA_TOKEN: ${{ github.token }}
-        run: python3 e2e/release_set.py e2e/baseline.json --report public.json
+        run: |
+          python3 e2e/release_set.py e2e/baseline.json --report public.json
+          python3 e2e/release_set.py e2e/current.json --report public-current.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: release-set-public-identity
-          path: public.json
+          path: |
+            public.json
+            public-current.json
   companions:
     needs: public
     runs-on: windows-2025

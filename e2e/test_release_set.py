@@ -27,3 +27,13 @@ class Locks(unittest.TestCase):
     sidehash(h.encode(),'Peek.exe',h,True)
     for x,single in [(h.encode(),False),((h+' *Other.exe').encode(),False),((h+' *Peek.exe\n'+h+' *Peek.exe').encode(),True)]:
         with self.assertRaises(ValueError):sidehash(x,'Peek.exe',h,single)
+
+ def test_current_receipts_require_stable_identity_and_family_coherence(self):
+    a=json.loads(Path(__file__).with_name('current.json').read_text())
+    valid(a)
+    for count in ('release_id','sidecar_id'):
+        b=copy.deepcopy(a); b['packages'][0][count]=0
+        with self.assertRaises(ValueError): valid(b)
+    b=copy.deepcopy(a); row=next(i for i in b['packages'] if i['component']=='hub' and i['mode']=='alternate')
+    row['release_id']+=1
+    with self.assertRaises(ValueError): valid(b)
