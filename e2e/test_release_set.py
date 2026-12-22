@@ -1,6 +1,7 @@
 import copy, json, unittest
 from pathlib import Path
-from release_set import valid,sidehash
+from release_set import valid,sidehash,read,LimitedRedirect
+from urllib.request import Request
 class Locks(unittest.TestCase):
  def setUp(self): self.m=json.loads(Path(__file__).with_name('baseline.json').read_text())
  def test_complete(self):
@@ -16,6 +17,10 @@ class Locks(unittest.TestCase):
         with self.assertRaises(ValueError): valid(a)
     a=copy.deepcopy(self.m);a['kind']='release'
     with self.assertRaises(ValueError): valid(a)
+ def test_authenticated_metadata_never_follows_a_redirect(self):
+    r=Request('https://api.github.com/repos/native-rs/path/releases/tags/v0.3.77',headers={'Authorization':'test-no-real-credential'})
+    with self.assertRaises(ValueError): LimitedRedirect().redirect_request(r,None,302,'',{},'https://github.com/native-rs/path')
+    with self.assertRaises(ValueError): read('https://github.com/native-rs/path',256,metadata=True)
  def test_sidecar_token_bound_to_name(self):
     h='a'*64
     sidehash((h+' *Peek.exe\n').encode(),'Peek.exe',h,False)

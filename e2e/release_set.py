@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Verify immutable public release identities and files. Does not install or run anything."""
-import argparse, concurrent.futures, hashlib, json, os, re, sys, tempfile
+import argparse, concurrent.futures, hashlib, json, os, re, tempfile
 from pathlib import Path
 from urllib.parse import urlparse
 from urllib.request import build_opener, HTTPRedirectHandler, Request
@@ -13,12 +13,20 @@ HOSTS={'api.github.com','github.com','release-assets.githubusercontent.com','obj
 class LimitedRedirect(HTTPRedirectHandler):
     def redirect_request(self,req,fp,code,msg,headers,newurl):
         u=urlparse(newurl)
+        if req.has_header('Authorization'): raise ValueError('authenticated metadata redirect refused')
         if u.scheme!='https' or u.hostname not in HOSTS or u.username or u.password or u.port not in (443,None):
             raise ValueError('unexpected redirect host')
         return super().redirect_request(req,fp,code,msg,headers,newurl)
-def read(url,limit,output=None):
+def read(url,limit,output=None,metadata=False):
     if urlparse(url).hostname not in HOSTS: raise ValueError('unexpected URL')
-    req=Request(url, headers={'User-Agent':'native-release-set/1','Accept':'*/*'})
+    headers={'User-Agent':'native-release-set/1','Accept':'*/*'}
+    if metadata:
+        if not re.fullmatch(r'https://api[.]github[.]com/repos/native-rs/[a-z]+/releases/tags/(?:light-)?v[0-9.]+',url): raise ValueError('metadata origin')
+        # Only public REST metadata sees GitHub Actions' ephemeral contents:read token.
+        # Public installer/checksum downloads and all cross-host redirects never receive it.
+        t=os.environ.get('NATIVE_ACTIONS_METADATA_TOKEN')
+        if t: headers['Authorization']='Bearer '+t
+    req=Request(url, headers=headers)
     with build_opener(LimitedRedirect()).open(req, timeout=90) as r:
         acc=hashlib.sha256(); size=0; raw=bytearray()
         while True:
@@ -88,7 +96,7 @@ def main(argv=None):
     releases={}
     for a in m['packages']:
         key=(a['repo'],a['tag'])
-        if key not in releases: releases[key]=json.loads(read('https://api.github.com/repos/native-rs/%s/releases/tags/%s'%key,8_000_000)[0])
+        if key not in releases: releases[key]=json.loads(read('https://api.github.com/repos/native-rs/%s/releases/tags/%s'%key,8_000_000,metadata=True)[0])
     with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
         out=list(pool.map(lambda a:one(a,releases[(a['repo'],a['tag'])],opts.keep),m['packages']))
     opts.report.write_text(json.dumps({'type':'public-byte-identity-only','kind':m['kind'],'pins':m['pins'],'release_ready':False,'packages':out},indent=2)+'\n',encoding='utf-8')

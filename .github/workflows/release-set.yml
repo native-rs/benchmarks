@@ -18,7 +18,10 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m unittest discover -s e2e -p 'test_*.py'
-      - run: python3 e2e/release_set.py e2e/baseline.json --report public.json
+      - name: Fetch and hash all public installers and receipts
+        env:
+          NATIVE_ACTIONS_METADATA_TOKEN: ${{ github.token }}
+        run: python3 e2e/release_set.py e2e/baseline.json --report public.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: release-set-public-identity
@@ -38,6 +41,8 @@ jobs:
           path: verified-bridge
           persist-credentials: false
       - name: Lock the published binaries and sidecars before use
+        env:
+          NATIVE_ACTIONS_METADATA_TOKEN: ${{ github.token }}
         shell: pwsh
         run: python e2e/release_set.py e2e/baseline.json --report public.json --keep "$env:RUNNER_TEMP/checked-set"
       - name: Build exact Bridge and test isolated owner ACK
