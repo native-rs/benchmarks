@@ -1,0 +1,61 @@
+name: Public release set (read-only checks)
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/release-set.yml'
+      - 'e2e/**'
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public:
+    if: github.repository == 'native-rs/benchmarks' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s e2e -p 'test_*.py'
+      - run: python3 e2e/release_set.py e2e/baseline.json --report public.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: release-set-public-identity
+          path: public.json
+  companions:
+    needs: public
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: native-rs/bridge
+          ref: 80cc2c43728a94cc52830760ac437de21b75ff17
+          path: verified-bridge
+          persist-credentials: false
+      - name: Lock the published binaries and sidecars before use
+        shell: pwsh
+        run: python e2e/release_set.py e2e/baseline.json --report public.json --keep "$env:RUNNER_TEMP/checked-set"
+      - name: Build exact Bridge and test isolated owner ACK
+        working-directory: verified-bridge
+        shell: pwsh
+        run: |
+          cargo build --locked --release --bin native-host --example provider_probe
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo test --locked --test integration_binding_windows isolated_controller -- --ignored --exact --nocapture
+      - name: Install Find + Disk, route to installed Peek, disable/remove, prove peers and stock defaults survive
+        shell: pwsh
+        run: ./e2e/Test-CompanionSet.ps1 -Manifest e2e/baseline.json -Cache "$env:RUNNER_TEMP/checked-set" -BridgeCheckout verified-bridge -Evidence "$env:RUNNER_TEMP/release-set-proof"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cross-set-server-x64
+          if-no-files-found: warn
+          path: |
+            public.json
+            ${{ runner.temp }}/release-set-proof
+            ${{ runner.temp }}/bridge-view-evidence
