@@ -68,3 +68,55 @@ jobs:
             public.json
             ${{ runner.temp }}/release-set-proof
             ${{ runner.temp }}/bridge-view-evidence
+  documents:
+    needs: public
+    runs-on: windows-2025
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        scenario: [standalone, absent, enabled, disabled, removed, after-shell-removal]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: native-rs/shell
+          ref: cc065ae6d811bfa2f9545b80ab51b34936209be3
+          path: verified-shell
+          persist-credentials: false
+      - if: matrix.scenario == 'disabled'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: native-rs/sdk
+          ref: 67d01a2783b73f288c7a04e0262c3ce936ded147
+          path: verified-sdk
+          persist-credentials: false
+      - if: matrix.scenario == 'disabled'
+        name: Build test driver for the production SDK opt-out operation
+        shell: pwsh
+        run: |
+          Copy-Item e2e/fixture-path-off.rs verified-sdk/crates/native-contracts/examples/fixture-path-off.rs
+          Push-Location verified-sdk
+          cargo build --locked --release -p native-contracts --example fixture-path-off
+          exit $LASTEXITCODE
+      - name: Check published byte identity
+        env:
+          NATIVE_ACTIONS_METADATA_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: python e2e/release_set.py e2e/current.json --report public-current.json --keep "$env:RUNNER_TEMP/current-set"
+      - name: Check independently installed products in this clean profile
+        shell: pwsh
+        env:
+          CHECK_SCENARIO: ${{ matrix.scenario }}
+        run: ./e2e/Test-DocumentsRoute.ps1 -Scenario $env:CHECK_SCENARIO -Manifest e2e/current.json -Cache "$env:RUNNER_TEMP/current-set" -Evidence "$env:RUNNER_TEMP/documents"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: documents-${{ matrix.scenario }}
+          if-no-files-found: warn
+          path: |
+            public-current.json
+            ${{ runner.temp }}/documents
