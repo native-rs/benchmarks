@@ -120,3 +120,36 @@ jobs:
           path: |
             public-current.json
             ${{ runner.temp }}/documents
+
+  current-trio:
+    needs: public
+    runs-on: windows-2025
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: native-rs/path
+          ref: 8dcf947dfbbf8f2b9254df8222c6c04709ad7701
+          sparse-checkout: tools
+          path: verified-route
+          persist-credentials: false
+      - name: Fetch current anonymous release installers and verify their sidecars
+        shell: pwsh
+        env:
+          NATIVE_ACTIONS_METADATA_TOKEN: ${{ github.token }}
+        run: python e2e/release_set.py e2e/current.json --report public-current.json --keep "$env:RUNNER_TEMP/current-set"
+      - name: Foreground handoffs and visible built-in routes without Shell or Hub
+        shell: pwsh
+        run: ./e2e/Test-PublicTrio.ps1 -Manifest e2e/current.json -Cache "$env:RUNNER_TEMP/current-set"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: public-current-path-trio
+          if-no-files-found: warn
+          path: |
+            public-current.json
+            ${{ runner.temp }}/current-path-trio.json
+            ${{ runner.temp }}/path-local-handoff-ui/**/*.png
