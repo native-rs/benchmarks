@@ -55,9 +55,17 @@ function Install([string]$n){$row=@($m.packages|Where-Object {$_.component -eq $
  Setup $f
  $a=Get-ItemProperty -LiteralPath (Join-Path $arpBase $d.key)
  $bin=Get-Item -LiteralPath $d.exe
- if($a.DisplayVersion -cne $r.version -or $a.InstallLocation.TrimEnd('\') -ine [IO.Path]::GetFullPath($d.dir) -or
-    $bin.VersionInfo.ProductVersion -cne $r.version -or (Get-FileHash $bin.FullName).Hash -ine $d.sha[$r.version]){throw "Installed $n identity"}
- $proof.receipts+=@{component=$n;version=$r.version;setup_sha256=$r.sha;pe_sha256=$d.sha[$r.version]}
+ $pe=(Get-FileHash -LiteralPath $bin.FullName).Hash
+ $pv=[string]$bin.VersionInfo.ProductVersion
+ if($a.DisplayVersion -cne $r.version -or $a.InstallLocation.TrimEnd('\') -ine [IO.Path]::GetFullPath($d.dir) -or $pe -ine $d.sha[$r.version]){
+    throw "Installed $n identity: registered=$($a.DisplayVersion); folder=$($a.InstallLocation); PE SHA256=$pe"}
+ if($n -ceq 'path' -and $pv -cne $r.version){throw "Unexpected Path PE ProductVersion '$pv'"}
+ if($n -ceq 'shell'){
+   # The authenticated 0.1.4 payload has ICON/GROUP_ICON only; do not infer a VERSIONINFO resource.
+   $marker=(Get-Content -LiteralPath (Join-Path $reg 'native.shell.path') -Raw).Trim()
+   if($a.Publisher -cne 'native.' -or $marker -ine $bin.FullName -or $pv){throw "Unexpected Shell publisher, provider marker or PE resource: '$pv'"}
+ }
+ $proof.receipts+=@{component=$n;version=$r.version;setup_sha256=$r.sha;pe_sha256=$pe.ToLowerInvariant();pe_product_version=$pv}
 }
 function Uninstall([string]$n){$d=$ids[$n];Setup (Join-Path $d.dir 'Uninstall.exe')
  if((Test-Path -LiteralPath $d.exe) -or (Test-Path -LiteralPath (Join-Path $arpBase $d.key))){throw "$n not removed"}
