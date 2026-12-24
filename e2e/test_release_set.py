@@ -1,6 +1,6 @@
 import copy, json, unittest
 from pathlib import Path
-from release_set import valid,sidehash,read,LimitedRedirect
+from release_set import valid,sidehash,read,LimitedRedirect,subset
 from urllib.request import Request
 class Locks(unittest.TestCase):
  def setUp(self): self.m=json.loads(Path(__file__).with_name('baseline.json').read_text())

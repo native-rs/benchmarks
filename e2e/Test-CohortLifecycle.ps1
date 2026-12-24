@@ -47,6 +47,20 @@ try {
  }
  if($Scenario -ceq 'all-together'){
    $receipts.events+=@{action='all-eleven-registered-and-byte-verified'}
+   $ev=Join-Path $env:RUNNER_TEMP 'cohort-documents'
+   & (Join-Path $PSHOME 'pwsh.exe') -NoProfile -STA -File ./e2e/Test-DocumentsRoute.ps1 -Scenario enabled -AlreadyInstalled -Manifest $Manifest -Cache $Cache -Evidence $ev
+   if($LASTEXITCODE){throw 'Documents did not open through the real Shell while all eleven were installed'}
+   $actual=Get-Content (Join-Path $ev 'observed.json') -Raw|ConvertFrom-Json
+   if(!$actual.already_installed_cohort -or $actual.result -cne 'PASS'){throw 'Missing all-installed UI receipt'}
+   $receipts.events+=@{action='all-eleven-installed-Shell-Start-Documents-opened-in-Path';pid=$actual.window_pid;folder=$actual.displayed_path}
+   # Only this isolated desktop's two verified binaries were started by the Documents test.
+   foreach($n in 'path','shell') {
+    $bin=InstalledPath $map[$n]
+    foreach($p in @(Get-Process -Name $n -ErrorAction SilentlyContinue|Where-Object {$_.Path -ieq $bin -and $_.SessionId -eq (Get-Process -Id $PID).SessionId})){
+      $p.Kill();if(!$p.WaitForExit(5000)){throw "Unable to release tested $n window"}
+    }
+   }
+   ConfirmState
    foreach($n in @('shell','hub','clip','srez','run','pack','flow','disk','peek','find','path')){RemoveApp $map[$n];ConfirmState}
  }
  if(!(@(Get-Process explorer).Id|Where-Object {$desk0 -contains $_})){throw 'Original Explorer session disappeared'}

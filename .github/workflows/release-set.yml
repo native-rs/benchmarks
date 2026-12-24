@@ -53,7 +53,7 @@ jobs:
         env:
           NATIVE_ACTIONS_METADATA_TOKEN: ${{ github.token }}
         shell: pwsh
-        run: python e2e/release_set.py e2e/baseline.json --report public.json --keep "$env:RUNNER_TEMP/checked-set"
+        run: python e2e/release_set.py e2e/baseline.json --report public.json --products find,disk,peek --primary-only --keep "$env:RUNNER_TEMP/checked-set"
       - name: Build exact Bridge and test isolated owner ACK
         working-directory: verified-bridge
         shell: pwsh
@@ -111,7 +111,7 @@ jobs:
         env:
           NATIVE_ACTIONS_METADATA_TOKEN: ${{ github.token }}
         shell: pwsh
-        run: python e2e/release_set.py e2e/current.json --report public-current.json --keep "$env:RUNNER_TEMP/current-set"
+        run: python e2e/release_set.py e2e/current.json --report public-current.json --products path,shell --primary-only --keep "$env:RUNNER_TEMP/current-set"
       - name: Check independently installed products in this clean profile
         shell: pwsh
         env:
@@ -145,7 +145,7 @@ jobs:
         shell: pwsh
         env:
           NATIVE_ACTIONS_METADATA_TOKEN: ${{ github.token }}
-        run: python e2e/release_set.py e2e/current.json --report public-current.json --keep "$env:RUNNER_TEMP/current-set"
+        run: python e2e/release_set.py e2e/current.json --report public-current.json --products path,peek,find,disk --primary-only --keep "$env:RUNNER_TEMP/current-set"
       - name: Foreground handoffs and visible built-in routes without Shell or Hub
         shell: pwsh
         run: ./e2e/Test-PublicTrio.ps1 -Manifest e2e/current.json -Cache "$env:RUNNER_TEMP/current-set"
@@ -171,11 +171,18 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - if: matrix.scenario == 'all-together'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: native-rs/shell
+          ref: cc065ae6d811bfa2f9545b80ab51b34936209be3
+          path: verified-shell
+          persist-credentials: false
       - name: Verify the immutable public downloads
         shell: pwsh
         env:
           NATIVE_ACTIONS_METADATA_TOKEN: ${{ github.token }}
-        run: python e2e/release_set.py e2e/current.json --report public-current.json --keep "$env:RUNNER_TEMP/current-set"
+        run: python e2e/release_set.py e2e/current.json --report public-current.json --primary-only --keep "$env:RUNNER_TEMP/current-set"
       - name: Install and remove the 11 primary packages without disrupting peers or Explorer
         shell: pwsh
         env:
@@ -189,3 +196,12 @@ jobs:
           path: |
             public-current.json
             ${{ runner.temp }}/cohort-lifecycle.json
+            ${{ runner.temp }}/cohort-documents
+
+  pack-flow:
+    needs: public
+    uses: ./.github/workflows/pack-flow.yml
+
+  public-hub-run-clip-srez:
+    needs: public
+    uses: ./.github/workflows/public-hub-run-clip-srez.yml

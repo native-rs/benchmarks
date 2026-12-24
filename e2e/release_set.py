@@ -99,17 +99,23 @@ def one(a,d,keep):
             temp.replace(final)
     finally: temp.unlink(missing_ok=True)
     return {'component':a['component'],'family_asset':n,'tag':tag,'version':a['version'],'size':sz,'sha256':h,'asset_id':asset['id'],'release_id':d['id'],'sidecar_verified':True}
+def subset(packages,spec,primary_only):
+    selected=spec.split(',') if spec is not None else sorted(PRODUCTS)
+    if not selected or len(selected)!=len(set(selected)) or not set(selected)<=set(PRODUCTS):
+        raise ValueError('unknown or duplicate workload product')
+    return [p for p in packages if p['component'] in selected and (not primary_only or p['mode']=='primary')]
 def main(argv=None):
-    p=argparse.ArgumentParser();p.add_argument('manifest',type=Path);p.add_argument('--keep',type=Path);p.add_argument('--report',type=Path,required=True);p.add_argument('--validate-only',action='store_true');opts=p.parse_args(argv)
+    p=argparse.ArgumentParser();p.add_argument('manifest',type=Path);p.add_argument('--keep',type=Path);p.add_argument('--report',type=Path,required=True);p.add_argument('--validate-only',action='store_true');p.add_argument('--products');p.add_argument('--primary-only',action='store_true');opts=p.parse_args(argv)
     m=json.loads(opts.manifest.read_text(encoding='utf-8'));valid(m)
+    selected=subset(m['packages'],opts.products,opts.primary_only)
     if opts.validate_only: return
     if opts.keep: opts.keep.mkdir(exist_ok=False,parents=True)
     releases={}
-    for a in m['packages']:
+    for a in selected:
         key=(a['repo'],a['tag'])
         if key not in releases: releases[key]=json.loads(read('https://api.github.com/repos/native-rs/%s/releases/tags/%s'%key,8_000_000,metadata=True)[0])
     with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
-        out=list(pool.map(lambda a:one(a,releases[(a['repo'],a['tag'])],opts.keep),m['packages']))
+        out=list(pool.map(lambda a:one(a,releases[(a['repo'],a['tag'])],opts.keep),selected))
     opts.report.write_text(json.dumps({'type':'public-byte-identity-only','kind':m['kind'],'pins':m['pins'],'release_ready':False,'packages':out},indent=2)+'\n',encoding='utf-8')
     print(f'{len(out)} installers verified; byte identity only, not a lifecycle or Windows 11 verdict.')
 if __name__=='__main__': main()

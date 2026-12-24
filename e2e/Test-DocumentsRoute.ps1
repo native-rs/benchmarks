@@ -1,6 +1,6 @@
 #Requires -Version 7.3
 param([Parameter(Mandatory)][ValidateSet('standalone','absent','enabled','disabled','removed','after-shell-removal')][string]$Scenario,
-  [Parameter(Mandatory)][string]$Manifest,[Parameter(Mandatory)][string]$Cache,[Parameter(Mandatory)][string]$Evidence)
+  [Parameter(Mandatory)][string]$Manifest,[Parameter(Mandatory)][string]$Cache,[Parameter(Mandatory)][string]$Evidence,[switch]$AlreadyInstalled)
 $ErrorActionPreference='Stop'
 if(!$IsWindows -or !$env:RUNNER_TEMP -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or
    $env:GITHUB_REPOSITORY -cne 'native-rs/benchmarks' -or ![Environment]::UserInteractive){throw 'Isolated interactive hosted job only'}
@@ -52,7 +52,7 @@ function Setup([string]$file){$p=Start-Process -FilePath $file -ArgumentList '/s
 function Install([string]$n){$row=@($m.packages|Where-Object {$_.component -eq $n -and $_.mode -eq 'primary'});if($row.Count -ne 1){throw "Wrong package count: $n"}
  $r=$row[0];$d=$ids[$n];$f=Join-Path $Cache $r.asset
  if((Get-Item $f).Length -ne $r.size -or (Get-FileHash $f).Hash -ine $r.sha){throw "$n installer mismatch"}
- Setup $f
+ if(!$AlreadyInstalled){Setup $f}
  $a=Get-ItemProperty -LiteralPath (Join-Path $arpBase $d.key)
  $bin=Get-Item -LiteralPath $d.exe
  $pe=(Get-FileHash -LiteralPath $bin.FullName).Hash
@@ -97,7 +97,9 @@ function PathDocs { $p=Wait-For 'real foreground installed Path' {$h=[TaskbarSmo
  $proof.events+="Path address matched:$docs";$proof.visible_destination='installed Path';$proof.window_pid=$p.p.Id;$proof.displayed_path=$got
 }
 try {
- foreach($n in 'shell','path'){if((Test-Path $ids[$n].dir) -or (Test-Path (Join-Path $arpBase $ids[$n].key)) -or (Get-Process -Name $n -ErrorAction SilentlyContinue)){throw "Not a clean profile: $n"}}
+ if($AlreadyInstalled -and $Scenario -ne 'enabled'){throw 'Only all-installed enabled fixture is supported'}
+ if(!$AlreadyInstalled){foreach($n in 'shell','path'){if((Test-Path $ids[$n].dir) -or (Test-Path (Join-Path $arpBase $ids[$n].key)) -or (Get-Process -Name $n -ErrorAction SilentlyContinue)){throw "Not a clean profile: $n"}}}
+ else{foreach($n in 'shell','path'){if(Get-Process -Name $n -ErrorAction SilentlyContinue){throw "Unexpected active $n on the cohort desktop"}}}
  if((Test-Path $pref) -or (@(StockDocs).Count) -or (Test-Path (Join-Path $reg 'native.path.off'))){throw 'Preexisting prefs, Documents window, or disabled marker'}
  if($Scenario -ne 'absent'){Install path}
  if($Scenario -ne 'standalone'){
@@ -129,6 +131,7 @@ try {
  }
  if([TaskbarSmoke]::GetShellWindow() -ne $desktop -or [TaskbarSmoke]::Owner($desktop) -ne $stockPid){throw 'Unexpected change to system desktop'}
  $proof.result='PASS'
+ if($AlreadyInstalled){$proof.already_installed_cohort=$true}
 }catch{$proof.failure=$_.Exception.Message;throw}
 finally{
  [TaskbarSmoke]::RestoreCursor()
