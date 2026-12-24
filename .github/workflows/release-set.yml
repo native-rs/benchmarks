@@ -24,12 +24,17 @@ jobs:
         run: |
           python3 e2e/release_set.py e2e/baseline.json --report public.json
           python3 e2e/release_set.py e2e/current.json --report public-current.json
+      - name: Verify the two signed current binding manifests against their public installers
+        env:
+          NATIVE_ACTIONS_METADATA_TOKEN: ${{ github.token }}
+        run: python3 e2e/verify_bindings.py e2e/current.json signed-bindings.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: release-set-public-identity
           path: |
             public.json
             public-current.json
+            signed-bindings.json
   companions:
     needs: public
     runs-on: windows-2025
@@ -153,3 +158,34 @@ jobs:
             public-current.json
             ${{ runner.temp }}/current-path-trio.json
             ${{ runner.temp }}/path-local-handoff-ui/**/*.png
+
+  lifecycle:
+    needs: public
+    runs-on: windows-2025
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [each-alone, all-together]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify the immutable public downloads
+        shell: pwsh
+        env:
+          NATIVE_ACTIONS_METADATA_TOKEN: ${{ github.token }}
+        run: python e2e/release_set.py e2e/current.json --report public-current.json --keep "$env:RUNNER_TEMP/current-set"
+      - name: Install and remove the 11 primary packages without disrupting peers or Explorer
+        shell: pwsh
+        env:
+          MODE: ${{ matrix.scenario }}
+        run: ./e2e/Test-CohortLifecycle.ps1 -Manifest e2e/current.json -Cache "$env:RUNNER_TEMP/current-set" -Scenario $env:MODE
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: lifecycle-${{ matrix.scenario }}
+          if-no-files-found: warn
+          path: |
+            public-current.json
+            ${{ runner.temp }}/cohort-lifecycle.json

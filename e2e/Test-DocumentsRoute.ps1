@@ -9,7 +9,7 @@ if($os.ProductType -eq 1 -or [Runtime.InteropServices.RuntimeInformation]::OSArc
 $e=(New-Item -ItemType Directory -Path $Evidence -ErrorAction Stop).FullName
 $m=Get-Content $Manifest -Raw|ConvertFrom-Json
 if($m.kind -cne 'published-release-set'){throw 'No candidate binaries in public test'}
-$ids=@{path=@{key='native.Path.Rebuilt.Preview_is1';exe="$env:LOCALAPPDATA/Programs/native Path Rebuilt Preview/current/Path.exe";dir="$env:LOCALAPPDATA/Programs/native Path Rebuilt Preview";sha=@{'0.3.77'='40381d26b0efd61bb020bf2824ff985c1aa98de0af5d1673acd4f91cad0db667'}};
+$ids=@{path=@{key='native.Path.Rebuilt.Preview_is1';exe="$env:LOCALAPPDATA/Programs/native Path Rebuilt Preview/current/Path.exe";dir="$env:LOCALAPPDATA/Programs/native Path Rebuilt Preview";sha=@{'0.3.78'='e9cbafb88bc426e60f8d8fea9ac565380ebe720589fd9bc222f8bcfa79b0bd0c'}};
  shell=@{key='native.Shell_is1';exe="$env:LOCALAPPDATA/Programs/native/Shell/Shell.exe";dir="$env:LOCALAPPDATA/Programs/native/Shell";sha=@{'0.1.4'='385e32b93bff9093f69931eb09b0e67aa106085e03c81d3b6fbd7b462259a6a8'}}}
 $arpBase='HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall'
 $reg=Join-Path $env:LOCALAPPDATA 'native/components'

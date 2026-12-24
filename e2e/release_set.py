@@ -56,6 +56,12 @@ def valid(m):
         if a['sidecar'] not in (a['asset']+'.sha256','SHA256SUMS.txt'): raise ValueError('checksum file')
         if a['mode'] not in ('primary','alternate') or a['asset'] in assets or a['id'] in ids: raise ValueError('duplicate/invalid installer')
         if a['mode']=='primary': primary.append(c)
+        if 'bindings' in m and a['mode']=='primary':
+            i=a.get('installed',{})
+            if not (HEX.fullmatch(i.get('pe','')) and type(i.get('pe_size')) is int and 0<i['pe_size']<300_000_000 and re.fullmatch(r'native[.][A-Za-z.]+_is1',i.get('arp',''))): raise ValueError('installed PE identity')
+            for k in ('exe','dir'):
+                if not all(re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9 ._-]*',part) and not part.endswith(('.', ' ')) for part in re.split(r'[\\\\/]',i.get(k,''))): raise ValueError('installed path')
+            if not i['exe'].lower().endswith('.exe'): raise ValueError('installed executable')
         assets.add(a['asset']); ids.add(a['id'])
         if not all(HEX.fullmatch(a[k]) for k in ('sha','sidecar_sha')) or not all(type(a[k]) is int and a[k]>0 for k in ('id','sidecar_id','size')) or a['size']>300_000_000: raise ValueError('identity')
     if sorted(primary)!=sorted(PRODUCTS): raise ValueError('one primary installer per product required')

@@ -11,7 +11,7 @@ $local=$env:LOCALAPPDATA
 $arpBase='HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall'
 $base=Join-Path $local 'Programs/native Path Rebuilt Preview'
 $exe=Join-Path $base 'current/Path.exe'
-$peExpected='40381d26b0efd61bb020bf2824ff985c1aa98de0af5d1673acd4f91cad0db667'
+$peExpected='e9cbafb88bc426e60f8d8fea9ac565380ebe720589fd9bc222f8bcfa79b0bd0c'
 $arp=Join-Path $arpBase 'native.Path.Rebuilt.Preview_is1'
 function NoShellHub {
  foreach($n in 'shell','hub') {
@@ -44,7 +44,7 @@ foreach($a in $sealed.apps){
  $receipt.apps+=@{component=$a.slug;tag=$row.tag;asset_id=$row.id;installer=$row.sha;expected_pe=$a.exe_sha256}
 }
 $r=@($m.packages|Where-Object {$_.component -ceq 'path' -and $_.mode -ceq 'primary'})
-if($r.Count -ne 1 -or $r[0].version -cne '0.3.77'){throw 'Refresh Path version and actual PE receipt together'}
+if($r.Count -ne 1 -or $r[0].version -cne '0.3.78'){throw 'Refresh Path version and actual PE receipt together'}
 $r=$r[0];$setup=Get-Item (Join-Path $Cache $r.asset)
 if($setup.Length -ne $r.size -or (Get-FileHash $setup.FullName).Hash -ine $r.sha){throw 'Wrong full public setup'}
 $installed=$false
