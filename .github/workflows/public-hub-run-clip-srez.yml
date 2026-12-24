@@ -1,0 +1,55 @@
+name: Public Hub, Run, Clip and Srez acceptance
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  public-desktop:
+    if: github.repository == 'native-rs/benchmarks'
+    runs-on: windows-2025
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [clip, srez, hub-run-links]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - if: matrix.scenario == 'clip'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: native-rs/clip
+          ref: 52052d672f335c262bbb6ab861e7bd5a2079de71
+          path: qa-clip
+          sparse-checkout: scripts
+          persist-credentials: false
+      - if: matrix.scenario == 'srez'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: native-rs/srez
+          ref: 82916afc2d8e118a5384c7636e020b8284fd84a8
+          path: qa-srez
+          sparse-checkout: scripts
+          persist-credentials: false
+      - if: matrix.scenario == 'hub-run-links'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: native-rs/hub
+          ref: 93c6d931c49cf2a316bab44a0307a1340f49dfa6
+          path: qa-hub
+          sparse-checkout: scripts/qa-live-binding
+          persist-credentials: false
+      - name: Observe actual public product interaction in a clean Windows profile
+        shell: pwsh
+        env:
+          CHECK_SCENARIO: ${{ matrix.scenario }}
+        run: |
+          & (Join-Path $PSHOME 'pwsh.exe') -NoProfile -STA -File e2e/Test-PublicHubRunClipSrez.ps1 -Scenario $env:CHECK_SCENARIO
+          exit $LASTEXITCODE
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: public-desktop-${{ matrix.scenario }}
+          if-no-files-found: warn
+          path: ${{ runner.temp }}/cross-products-${{ matrix.scenario }}/observed/

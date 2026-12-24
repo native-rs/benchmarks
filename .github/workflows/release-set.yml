@@ -1,0 +1,207 @@
+name: Public release set (read-only checks)
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/release-set.yml'
+      - 'e2e/**'
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public:
+    if: github.repository == 'native-rs/benchmarks' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s e2e -p 'test_*.py'
+      - name: Fetch and hash all public installers and receipts
+        env:
+          NATIVE_ACTIONS_METADATA_TOKEN: ${{ github.token }}
+        run: |
+          python3 e2e/release_set.py e2e/baseline.json --report public.json
+          python3 e2e/release_set.py e2e/current.json --report public-current.json
+      - name: Verify the two signed current binding manifests against their public installers
+        env:
+          NATIVE_ACTIONS_METADATA_TOKEN: ${{ github.token }}
+        run: python3 e2e/verify_bindings.py e2e/current.json signed-bindings.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: release-set-public-identity
+          path: |
+            public.json
+            public-current.json
+            signed-bindings.json
+  companions:
+    needs: public
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: native-rs/bridge
+          ref: 80cc2c43728a94cc52830760ac437de21b75ff17
+          path: verified-bridge
+          persist-credentials: false
+      - name: Lock the published binaries and sidecars before use
+        env:
+          NATIVE_ACTIONS_METADATA_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: python e2e/release_set.py e2e/baseline.json --report public.json --products find,disk,peek --primary-only --keep "$env:RUNNER_TEMP/checked-set"
+      - name: Build exact Bridge and test isolated owner ACK
+        working-directory: verified-bridge
+        shell: pwsh
+        run: |
+          cargo build --locked --release --bin native-host --example provider_probe
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo test --locked --test integration_binding_windows isolated_controller -- --ignored --exact --nocapture
+      - name: Install Find + Disk, route to installed Peek, disable/remove, prove peers and stock defaults survive
+        shell: pwsh
+        run: ./e2e/Test-CompanionSet.ps1 -Manifest e2e/baseline.json -Cache "$env:RUNNER_TEMP/checked-set" -BridgeCheckout verified-bridge -Evidence "$env:RUNNER_TEMP/release-set-proof"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cross-set-server-x64
+          if-no-files-found: warn
+          path: |
+            public.json
+            ${{ runner.temp }}/release-set-proof
+            ${{ runner.temp }}/bridge-view-evidence
+  documents:
+    needs: public
+    runs-on: windows-2025
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        scenario: [standalone, absent, enabled, disabled, removed, after-shell-removal]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: native-rs/shell
+          ref: cc065ae6d811bfa2f9545b80ab51b34936209be3
+          path: verified-shell
+          persist-credentials: false
+      - if: matrix.scenario == 'disabled'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: native-rs/sdk
+          ref: 67d01a2783b73f288c7a04e0262c3ce936ded147
+          path: verified-sdk
+          persist-credentials: false
+      - if: matrix.scenario == 'disabled'
+        name: Build test driver for the production SDK opt-out operation
+        shell: pwsh
+        run: |
+          Copy-Item e2e/fixture-path-off.rs verified-sdk/crates/native-contracts/examples/fixture-path-off.rs
+          Push-Location verified-sdk
+          cargo build --locked --release -p native-contracts --example fixture-path-off
+          exit $LASTEXITCODE
+      - name: Check published byte identity
+        env:
+          NATIVE_ACTIONS_METADATA_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: python e2e/release_set.py e2e/current.json --report public-current.json --products path,shell --primary-only --keep "$env:RUNNER_TEMP/current-set"
+      - name: Check independently installed products in this clean profile
+        shell: pwsh
+        env:
+          CHECK_SCENARIO: ${{ matrix.scenario }}
+        run: ./e2e/Test-DocumentsRoute.ps1 -Scenario $env:CHECK_SCENARIO -Manifest e2e/current.json -Cache "$env:RUNNER_TEMP/current-set" -Evidence "$env:RUNNER_TEMP/documents"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: documents-${{ matrix.scenario }}
+          if-no-files-found: warn
+          path: |
+            public-current.json
+            ${{ runner.temp }}/documents
+
+  current-trio:
+    needs: public
+    runs-on: windows-2025
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: native-rs/path
+          ref: 8dcf947dfbbf8f2b9254df8222c6c04709ad7701
+          sparse-checkout: tools
+          path: verified-route
+          persist-credentials: false
+      - name: Fetch current anonymous release installers and verify their sidecars
+        shell: pwsh
+        env:
+          NATIVE_ACTIONS_METADATA_TOKEN: ${{ github.token }}
+        run: python e2e/release_set.py e2e/current.json --report public-current.json --products path,peek,find,disk --primary-only --keep "$env:RUNNER_TEMP/current-set"
+      - name: Foreground handoffs and visible built-in routes without Shell or Hub
+        shell: pwsh
+        run: ./e2e/Test-PublicTrio.ps1 -Manifest e2e/current.json -Cache "$env:RUNNER_TEMP/current-set"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: public-current-path-trio
+          if-no-files-found: warn
+          path: |
+            public-current.json
+            ${{ runner.temp }}/current-path-trio.json
+            ${{ runner.temp }}/path-local-handoff-ui/**/*.png
+
+  lifecycle:
+    needs: public
+    runs-on: windows-2025
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [each-alone, all-together]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - if: matrix.scenario == 'all-together'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: native-rs/shell
+          ref: cc065ae6d811bfa2f9545b80ab51b34936209be3
+          path: verified-shell
+          persist-credentials: false
+      - name: Verify the immutable public downloads
+        shell: pwsh
+        env:
+          NATIVE_ACTIONS_METADATA_TOKEN: ${{ github.token }}
+        run: python e2e/release_set.py e2e/current.json --report public-current.json --primary-only --keep "$env:RUNNER_TEMP/current-set"
+      - name: Install and remove the 11 primary packages without disrupting peers or Explorer
+        shell: pwsh
+        env:
+          MODE: ${{ matrix.scenario }}
+        run: ./e2e/Test-CohortLifecycle.ps1 -Manifest e2e/current.json -Cache "$env:RUNNER_TEMP/current-set" -Scenario $env:MODE
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: lifecycle-${{ matrix.scenario }}
+          if-no-files-found: warn
+          path: |
+            public-current.json
+            ${{ runner.temp }}/cohort-lifecycle.json
+            ${{ runner.temp }}/cohort-documents
+
+  pack-flow:
+    needs: public
+    uses: ./.github/workflows/pack-flow.yml
+
+  public-hub-run-clip-srez:
+    needs: public
+    uses: ./.github/workflows/public-hub-run-clip-srez.yml

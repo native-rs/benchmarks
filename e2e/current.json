@@ -1,0 +1,366 @@
+{
+  "schema": 1,
+  "kind": "published-release-set",
+  "pins": {
+    "sdk": "67d01a2783b73f288c7a04e0262c3ce936ded147",
+    "design": "e488e7f63f20c4ba1b91cd7e6abf94af548e8d39",
+    "bridge": "80cc2c43728a94cc52830760ac437de21b75ff17"
+  },
+  "packages": [
+    {
+      "component": "path",
+      "repo": "path",
+      "tag": "v0.3.78",
+      "version": "0.3.78",
+      "asset": "Path-Rebuilt-Preview-Setup-0.3.78.exe",
+      "mode": "primary",
+      "size": 36664698,
+      "id": 930682045,
+      "sha": "a79ec1761f24dcf6ffd45fe1cec8443ea3f485e6cba9e86267785ab2ecd76a60",
+      "sidecar": "Path-Rebuilt-Preview-Setup-0.3.78.exe.sha256",
+      "sidecar_id": 930682043,
+      "sidecar_sha": "da2a69df4ed2872ca4b157b7a5467389a3837a4c31a596546c97d02bb124c8df",
+      "release_id": 495285619,
+      "installed": {
+        "pe": "e9cbafb88bc426e60f8d8fea9ac565380ebe720589fd9bc222f8bcfa79b0bd0c",
+        "pe_size": 74281472,
+        "arp": "native.Path.Rebuilt.Preview_is1",
+        "exe": "current\\Path.exe",
+        "dir": "native Path Rebuilt Preview"
+      }
+    },
+    {
+      "component": "disk",
+      "repo": "path",
+      "tag": "light-v0.3.8",
+      "version": "0.1.3",
+      "asset": "Disk-Preview-Setup-0.1.3-x64.exe",
+      "mode": "primary",
+      "size": 8356388,
+      "id": 920241212,
+      "sha": "0699f8040656d3ae9471ab54155f726d8a2c8402f35ea80870c7c76955ebdc82",
+      "sidecar": "Disk-Preview-Setup-0.1.3-x64.exe.sha256",
+      "sidecar_id": 920241322,
+      "sidecar_sha": "394ea0ce3cbfbd797cb24458748803e27ff5267570fbb4869b07f14fb1f7075d",
+      "release_id": 492419521,
+      "installed": {
+        "pe": "530bb08f4f30cf95cecc60ce1d699452db3d11161da9e619829c85ac38325a5a",
+        "pe_size": 18411008,
+        "arp": "native.Disk.Preview_is1",
+        "exe": "disk.exe",
+        "dir": "native/apps/disk"
+      }
+    },
+    {
+      "component": "find",
+      "repo": "path",
+      "tag": "light-v0.3.8",
+      "version": "0.1.3",
+      "asset": "Find-Preview-Setup-0.1.3-x64.exe",
+      "mode": "primary",
+      "size": 8341890,
+      "id": 920241355,
+      "sha": "4b5e666c03966def3414679dcee3bfa09690f29377b17d7c629d489d645c0a8d",
+      "sidecar": "Find-Preview-Setup-0.1.3-x64.exe.sha256",
+      "sidecar_id": 920241456,
+      "sidecar_sha": "c0eb96c7afd2025e225e1cf5843370837ccf0bf6d136b2c9827d70200b36a55e",
+      "release_id": 492419521,
+      "installed": {
+        "pe": "936e2a0b240f80957fc0de606e11efc1592d32fba189ba35515fee4a70300a4f",
+        "pe_size": 18398208,
+        "arp": "native.Find.Preview_is1",
+        "exe": "find.exe",
+        "dir": "native/apps/find"
+      }
+    },
+    {
+      "component": "peek",
+      "repo": "path",
+      "tag": "light-v0.3.8",
+      "version": "0.1.3",
+      "asset": "Peek-Preview-Setup-0.1.3-x64.exe",
+      "mode": "primary",
+      "size": 8360085,
+      "id": 920241492,
+      "sha": "3f0df10627c54c9c3f80deb0eeda25b1031005ffffbc1089a537a4c6beb5e5fc",
+      "sidecar": "Peek-Preview-Setup-0.1.3-x64.exe.sha256",
+      "sidecar_id": 920241580,
+      "sidecar_sha": "0cdd303773ed7b73f6f08144127a88b7ecdece765f3d69e6265fd3be04e9d1f9",
+      "release_id": 492419521,
+      "installed": {
+        "pe": "5780137cbacd9ecd072d975441e86a4b2bc0aca525a1a95d52595526e4b2a72a",
+        "pe_size": 18410496,
+        "arp": "native.Peek.Preview_is1",
+        "exe": "peek.exe",
+        "dir": "native/apps/peek"
+      }
+    },
+    {
+      "component": "hub",
+      "repo": "hub",
+      "tag": "v0.6.15",
+      "version": "0.6.15",
+      "asset": "Hub-Preview-Setup-0.6.15-x64.exe",
+      "mode": "primary",
+      "size": 8292527,
+      "id": 934076531,
+      "sha": "5b691b2c2ea144c393d8f4f223db7bd0059289b59a9cb515915b6b09369b0472",
+      "sidecar": "Hub-Preview-Setup-0.6.15-x64.exe.sha256",
+      "sidecar_id": 934076530,
+      "sidecar_sha": "b20a5dd766a8e0fe70b6150e3276b479e37d5d2aac27eb81f8a75b7256080afb",
+      "release_id": 496012733,
+      "installed": {
+        "pe": "935dece77798e7f17dfd314c1fabfe7d775773e0783e55f91a35fdade10b56ac",
+        "pe_size": 23178240,
+        "arp": "native.Hub.Preview_is1",
+        "exe": "Hub.exe",
+        "dir": "native\\Hub Preview"
+      }
+    },
+    {
+      "component": "hub",
+      "repo": "hub",
+      "tag": "v0.6.15",
+      "version": "0.6.15",
+      "asset": "Hub-Setup-0.6.15-x64.exe",
+      "mode": "alternate",
+      "size": 7990156,
+      "id": 934076538,
+      "sha": "eba8612da9dfa38797ce672ee2d50ddaa6ecdc16c25a3c93a46854636d55d017",
+      "sidecar": "Hub-Setup-0.6.15-x64.exe.sha256",
+      "sidecar_id": 934076534,
+      "sidecar_sha": "f2ee1a62ac4c174dc4e94004a085c2ba826f49789856b0236a5938dc2a04ff6c",
+      "release_id": 496012733
+    },
+    {
+      "component": "pack",
+      "repo": "pack",
+      "tag": "v0.3.6",
+      "version": "0.3.6",
+      "asset": "Pack-Preview-Setup-0.3.6-x64.exe",
+      "mode": "primary",
+      "size": 8359979,
+      "id": 920045976,
+      "sha": "0c09c2c5e516fa0aea3e9599216bdee59d3be64c6829ed5df6faf16d72eb694a",
+      "sidecar": "Pack-Preview-Setup-0.3.6-x64.exe.sha256",
+      "sidecar_id": 920046103,
+      "sidecar_sha": "49d202566917e5d156b621b0fca51f8c076d6bbd2eca1072e85c5ee35079e33f",
+      "release_id": 492370796,
+      "installed": {
+        "pe": "761a442ad62ea392a29aa63434d1179c51b2492f2c3c283e3b949c688cc8c9d9",
+        "pe_size": 18756608,
+        "arp": "native.Pack.Preview_is1",
+        "exe": "Pack.exe",
+        "dir": "native\\Pack Preview"
+      }
+    },
+    {
+      "component": "shell",
+      "repo": "shell",
+      "tag": "v0.1.4",
+      "version": "0.1.4",
+      "asset": "ShellSetup-0.1.4-x64.exe",
+      "mode": "primary",
+      "size": 6044790,
+      "id": 919975476,
+      "sha": "11cb30c80b983dcaf3318acfcd00273b39366cc15daa73d57445d12dc38b924f",
+      "sidecar": "SHA256SUMS.txt",
+      "sidecar_id": 919975654,
+      "sidecar_sha": "3c941a9ba02c81b67b9640b44d16778b16c41e788e7195af90d6c920291a4d6f",
+      "release_id": 492354195,
+      "installed": {
+        "pe": "385e32b93bff9093f69931eb09b0e67aa106085e03c81d3b6fbd7b462259a6a8",
+        "pe_size": 15882752,
+        "arp": "native.Shell_is1",
+        "exe": "Shell.exe",
+        "dir": "native\\Shell"
+      }
+    },
+    {
+      "component": "srez",
+      "repo": "srez",
+      "tag": "v0.1.30",
+      "version": "0.1.30",
+      "asset": "Srez-0.1.30-x64.msi",
+      "mode": "alternate",
+      "size": 16939008,
+      "id": 933076884,
+      "sha": "e02db9d5b0621aa524b8106d7087540afff3485a49e2fd81a170de33a6616f1c",
+      "sidecar": "Srez-0.1.30-x64.msi.sha256",
+      "sidecar_id": 933077224,
+      "sidecar_sha": "b39a20b5971fe74ac34dff1b47d0db08d6df9b96d1fbc6e58c35cc0220335445",
+      "release_id": 495778784
+    },
+    {
+      "component": "srez",
+      "repo": "srez",
+      "tag": "v0.1.30",
+      "version": "0.1.30",
+      "asset": "Srez-Preview-Setup-0.1.30-x64.exe",
+      "mode": "primary",
+      "size": 16869747,
+      "id": 933077930,
+      "sha": "2c61378e363cc0d453671fd11d34414a4252aa4110a085bf44e0e2221a27caf9",
+      "sidecar": "Srez-Preview-Setup-0.1.30-x64.exe.sha256",
+      "sidecar_id": 933078205,
+      "sidecar_sha": "1ad1d58fef5edf0dd9cc5a33b0108483c359ec4dd068f334787184173bbde728",
+      "release_id": 495778784,
+      "installed": {
+        "pe": "e23b03a69df5d438c9f5f15931eadf64b22440739729b6add9ea2029dac59e47",
+        "pe_size": 2585088,
+        "arp": "native.Srez.Preview_is1",
+        "exe": "Srez.exe",
+        "dir": "native\\Srez Preview"
+      }
+    },
+    {
+      "component": "srez",
+      "repo": "srez",
+      "tag": "v0.1.30",
+      "version": "0.1.30",
+      "asset": "SrezSetup-0.1.30-x64.exe",
+      "mode": "alternate",
+      "size": 18408960,
+      "id": 933077444,
+      "sha": "aa102a0ac4378630811607b204ec9a1a567ef1255767b76dcfa0bec932974435",
+      "sidecar": "SrezSetup-0.1.30-x64.exe.sha256",
+      "sidecar_id": 933077739,
+      "sidecar_sha": "9335e69e1116c63f148dd2ad5c1a8b46772447ceab2d1baaccc2879bf6675c29",
+      "release_id": 495778784
+    },
+    {
+      "component": "clip",
+      "repo": "clip",
+      "tag": "v0.9.12",
+      "version": "0.9.12",
+      "asset": "Clip-Preview-Setup-0.9.12-x64.exe",
+      "mode": "primary",
+      "size": 6540156,
+      "id": 933423536,
+      "sha": "d18aba2cb3677e518051f9860031b8ff0565bb696fa6b3a214f78fd86feaa77b",
+      "sidecar": "Clip-Preview-Setup-0.9.12-x64.exe.sha256",
+      "sidecar_id": 933423923,
+      "sidecar_sha": "3103bc167cdeb1fde097d3bdb5e1642665e0662d2c8fac113aea5819936c5b1c",
+      "release_id": 495857000,
+      "installed": {
+        "pe": "7773772fa75b96633a6643ef1a82612c8384bb26d81b16f840af1215eeb19e10",
+        "pe_size": 17699328,
+        "arp": "native.Clip.Preview_is1",
+        "exe": "Buffer.exe",
+        "dir": "native\\Clip Preview"
+      }
+    },
+    {
+      "component": "clip",
+      "repo": "clip",
+      "tag": "v0.9.12",
+      "version": "0.9.12",
+      "asset": "Clip-Setup-0.9.12.exe",
+      "mode": "alternate",
+      "size": 6506777,
+      "id": 933424233,
+      "sha": "050e2fe73b937045292ae38a796817d07086156fe533d80fbb6edc4a43e0da63",
+      "sidecar": "Clip-Setup-0.9.12.exe.sha256",
+      "sidecar_id": 933424519,
+      "sidecar_sha": "404848d39bcb84ae3b697668e2ce90a1fffb6e908dc80aa25de354787962bf24",
+      "release_id": 495857000
+    },
+    {
+      "component": "run",
+      "repo": "run",
+      "tag": "v0.2.4",
+      "version": "0.2.4",
+      "asset": "Run-Preview-Setup-0.2.4-x64.exe",
+      "mode": "primary",
+      "size": 5895392,
+      "id": 928500021,
+      "sha": "c380a884cc24ed394a88feea6544c523c9628ce31391efa66fc487f75923c688",
+      "sidecar": "Run-Preview-Setup-0.2.4-x64.exe.sha256",
+      "sidecar_id": 928500015,
+      "sidecar_sha": "b1bb58cfeda6c065aec18c5debc49a62d1971e4c5b54e9a4ff9569b5fde32c0c",
+      "release_id": 494714726,
+      "installed": {
+        "pe": "aa1658ee29b6905247e4edcf5c674f77939a6c01bbe0f978ad36eaf5583e16f5",
+        "pe_size": 14891520,
+        "arp": "native.Run.Preview_is1",
+        "exe": "Run.exe",
+        "dir": "native\\Run Preview"
+      }
+    },
+    {
+      "component": "flow",
+      "repo": "flow",
+      "tag": "v0.3.8",
+      "version": "0.3.8",
+      "asset": "Flow-Preview-Setup-0.3.8-x64.exe",
+      "mode": "primary",
+      "size": 6015903,
+      "id": 920284079,
+      "sha": "d2036542548c669392188648a0dfca03ce2cb3dbf672ccfd3a9707ebcb2375a4",
+      "sidecar": "Flow-Preview-Setup-0.3.8-x64.exe.sha256",
+      "sidecar_id": 920284087,
+      "sidecar_sha": "794214336ebbcfdb2c205c232c7ddff5227ba370626d4548df58ea1e453beacc",
+      "release_id": 492429936,
+      "installed": {
+        "pe": "dedbcc1720f56260346270076b3ed862e76bd011df461ca1dfe36dea9021c70f",
+        "pe_size": 15294464,
+        "arp": "native.Flow.Preview_is1",
+        "exe": "Flow.exe",
+        "dir": "native\\Flow Preview"
+      }
+    },
+    {
+      "component": "flow",
+      "repo": "flow",
+      "tag": "v0.3.8",
+      "version": "0.3.8",
+      "asset": "Flow-Setup-0.3.8-x64.exe",
+      "mode": "alternate",
+      "size": 5981424,
+      "id": 920284085,
+      "sha": "53c1bd879d219b59baba7cf5268a2735601b99438c6da572bdbbf956a738be84",
+      "sidecar": "Flow-Setup-0.3.8-x64.exe.sha256",
+      "sidecar_id": 920284078,
+      "sidecar_sha": "09e77b90fad0d31667b48bceda3041779f4513525990e324e186fd9823d86718",
+      "release_id": 492429936
+    }
+  ],
+  "bindings": {
+    "srez": {
+      "repo_id": 1491166455,
+      "source": "82916afc2d8e118a5384c7636e020b8284fd84a8",
+      "run": 51536642594,
+      "caller": "release.yml",
+      "assets": {
+        "native.binding-release.v1.json": {
+          "id": 933092174,
+          "size": 1176,
+          "sha": "4abd69db6c421c3e4c3d2c77e6a7b929fa3bbeb304fd6a82067c870b38e35d5e"
+        },
+        "native.binding-release.v1.sigstore.json": {
+          "id": 933092330,
+          "size": 10727,
+          "sha": "88d665f4be86b6d2118e40aa56217be8a212abde46e72a89fdc8844df66a023b"
+        }
+      }
+    },
+    "clip": {
+      "repo_id": 1491166842,
+      "source": "52052d672f335c262bbb6ab861e7bd5a2079de71",
+      "run": 51547972636,
+      "caller": "windows.yml",
+      "assets": {
+        "native.binding-release.v1.json": {
+          "id": 933447277,
+          "size": 1179,
+          "sha": "f5b884d2265cdc71c17368dd05877aad0778b6fa0c46ccf11f9c15a94caf4541"
+        },
+        "native.binding-release.v1.sigstore.json": {
+          "id": 933447558,
+          "size": 10745,
+          "sha": "774d909b623f5a47f45c65e777893ad39be37ef8f7e0faa79a1baace79410f8c"
+        }
+      }
+    }
+  }
+}
