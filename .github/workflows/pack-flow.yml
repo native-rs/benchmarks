@@ -1,0 +1,46 @@
+name: Installed Pack + Flow file handoff
+on:
+  workflow_call:
+  push:
+    branches: [qa/public-pack-flow-route]
+permissions:
+  contents: read
+jobs:
+  pack-flow:
+    if: github.repository == 'native-rs/benchmarks'
+    runs-on: windows-2025
+    timeout-minutes: 17
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [pack, flow, chain]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - if: matrix.scenario == 'pack'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: native-rs/pack
+          ref: 8d0822f2c9faf6f962443091ace77aa0d5e3a389
+          sparse-checkout: scripts
+          path: verified-pack
+          persist-credentials: false
+      - name: Fetch public installers and check published receipts
+        env:
+          NATIVE_ACTIONS_METADATA_TOKEN: ${{ github.token }}
+        run: python e2e/release_set.py e2e/current.json --report public-current.json --keep "$env:RUNNER_TEMP/current-set"
+      - name: Operate the installed desktop software in a disposable profile
+        env:
+          SAMPLE: ${{ matrix.scenario }}
+        run: |
+          & (Join-Path $PSHOME 'pwsh.exe') -NoProfile -STA -File e2e/Test-PackFlow.ps1 -Scenario $env:SAMPLE -Manifest e2e/current.json -Cache "$env:RUNNER_TEMP/current-set" -Evidence "$env:RUNNER_TEMP/pack-flow"
+          exit $LASTEXITCODE
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pack-flow-${{ matrix.scenario }}
+          path: |
+            ${{ runner.temp }}/pack-flow
+            public-current.json
+          if-no-files-found: warn
